@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard – Suivi des Livrables</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #e94560, #0f3460);
+            padding: 30px 50px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.4em;
+        }
+
+        .header p {
+            opacity: 0.85;
+            margin-top: 8px;
+            font-size: 1.1em;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+
+        .card h2 {
+            color: #e94560;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th {
+            background: rgba(233,69,96,0.3);
+            text-align: left;
+            font-size: 1.05em;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: #fff;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .green { background: #2ecc71; }
+        .orange { background: #f39c12; }
+        .red { background: #e74c3c; }
+
+        .footer {
+            margin-top: 50px;
+            padding: 25px;
+            text-align: center;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>📊 Suivi des Livrables du Rapport Annuel</h1>
+        <p>Tableau dynamique mis à jour automatiquement depuis Google Sheets</p>
+    </div>
+
+    <div class="dashboard-container">
+
+        <div class="card">
+            <h2>📁 Liste des Livrables</h2>
+
+            <table id="data-table">
+                <thead>
+                    <tr id="header-row"></tr>
+                </thead>
+                <tbody id="table-body">
+                    <tr><td>Chargement des données...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        Dashboard dynamique • Généré automatiquement • © 2026
+    </div>
+
+    <script>
+        const sheetUrl = 
+        "https://docs.google.com/spreadsheets/d/12ZIFR3J6Eflt0boO1HpV8m6UhXorREBjtPA4qVGB-Rs/export?format=csv";
+
+        async function loadCSV() {
+            const response = await fetch(sheetUrl);
+            const csv = await response.text();
+            const rows = csv.split("
+").map(r => r.split(","));
+
+            const headerRow = document.getElementById("header-row");
+            const tableBody = document.getElementById("table-body");
+
+            headerRow.innerHTML = "";
+            tableBody.innerHTML = "";
+
+            rows[0].forEach(h => {
+                const th = document.createElement("th");
+                th.textContent = h.trim();
+                headerRow.appendChild(th);
+            });
+
+            rows.slice(1).forEach(row => {
+                const tr = document.createElement("tr");
+
+                row.forEach((cell, index) => {
+                    const td = document.createElement("td");
+                    cell = cell.trim();
+
+                    if (index === 1) {
+                        let cssClass = "";
+
+                        if (/disponible/i.test(cell)) cssClass = "green";
+                        else if (/cours|pending|en attente/i.test(cell)) cssClass = "orange";
+                        else if (/retard|late/i.test(cell)) cssClass = "red";
+
+                        td.innerHTML = `<span class="status ${cssClass}">${cell}</span>`;
+                    } else {
+                        td.textContent = cell;
+                    }
+
+                    tr.appendChild(td);
+                });
+
+                tableBody.appendChild(tr);
+            });
+        }
+
+        loadCSV();
+    </script>
+
+</body>
+</html>
